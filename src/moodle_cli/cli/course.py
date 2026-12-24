@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import click
 
 from moodle_cli.cli.main import MoodleContext, handle_errors, pass_context
@@ -182,3 +184,49 @@ def delete(ctx: MoodleContext, course_ids: tuple[int, ...]) -> None:
     svc = CourseService(ctx.get_client())
     svc.delete_courses(list(course_ids))
     console.print(f"[green]Deleted {len(course_ids)} course(s).[/green]")
+
+
+def _selection(fn: Any) -> Any:
+    fn = click.option("--all-courses", is_flag=True, help="Check all enrolled courses for instructor access.")(fn)
+    return click.option("--course", type=click.IntRange(min=1), multiple=True,
+                        help="A course ID. Repeat to select several.")(fn)
+
+
+def _review(ctx: MoodleContext, question: str, options: dict[str, Any]) -> None:
+    from moodle_cli.services.questions import CourseQuestions
+
+    try:
+        result = CourseQuestions(ctx.get_client()).review(question, **options)
+    except ValueError as exc:
+        raise click.UsageError(str(exc)) from None
+    render_json(result)
+
+
+@course.command()
+@_selection
+@pass_context
+@handle_errors
+def attention(ctx: MoodleContext, **options: Any) -> None:
+    """Find student-last discussions, work awaiting grading and upcoming assignment deadlines."""
+    _review(ctx, "attention", options)
+
+
+@course.command()
+@_selection
+@click.option("--since", required=True, help="First day to include (YYYY-MM-DD).")
+@click.option("--tz", default="Europe/Madrid", show_default=True, help="IANA time zone for the start date.")
+@pass_context
+@handle_errors
+def changes(ctx: MoodleContext, **options: Any) -> None:
+    """Find new posts and new or changed submissions since a date."""
+    _review(ctx, "changes", options)
+
+
+@course.command()
+@_selection
+@click.option("--assignment", type=click.IntRange(min=1), help="Restrict the comparison to this assignment ID.")
+@pass_context
+@handle_errors
+def missing(ctx: MoodleContext, **options: Any) -> None:
+    """Compare visible students to individual submissions. List drafts separately."""
+    _review(ctx, "missing", options)

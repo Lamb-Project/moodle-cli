@@ -5,6 +5,18 @@ A Python CLI for interacting with Moodle LMS instances via the Web Services REST
 Copyright (C) 2026 Marc Alier, Juanan Pereira — [LAMB Project](https://github.com/Lamb-Project)
 Licensed under the [GNU General Public License v3.0](LICENSE).
 
+## Teacher questions in 0.2.0
+
+```bash
+moodle-readonly course attention --course 7 --course 8
+moodle-readonly course changes --all-courses --since 2026-09-01 --tz Europe/Madrid
+moodle-readonly course missing --course 7 --assignment 42
+```
+
+All three commands use read-only Moodle services. Select one or more courses or use `--all-courses` to check instructor access in every enrolled course. A partial response identifies unread courses and sections. Check those gaps before interpreting any empty lists. The review stops starting requests after 85 seconds or 400 reads.
+
+Attention lists student-last discussions for review, submitted work awaiting grading and upcoming assignment due dates. Read the thread before replying. Changes compares post creation and submission modification dates to midnight in the selected zone. Missing compares visible enrolled students with current individual submissions. It lists drafts separately and excludes group assignments. Extensions and exemptions need a separate check. Omit `--assignment` to compare all assignments.
+
 ## Installation
 
 ```bash

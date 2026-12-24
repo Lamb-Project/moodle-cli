@@ -384,10 +384,13 @@ Every mapped evidence command also includes response-scope and missing-value cau
 - `completion.update`: activity_completion
 - `content.list`: module_identity, resource_listing
 - `content.types`: offline command; no evidence notes
+- `course.attention`: course, forum_identity, assignment_status, grading_status, assignment_due
 - `course.categories`: course
+- `course.changes`: course, date_window, forum_post, submission_modified, timestamp
 - `course.contents`: module_identity, resource_listing
 - `course.get`: course
 - `course.list`: course
+- `course.missing`: course, enrolment, role, assignment_status
 - `course.module`: module_identity, resource_listing
 - `course.search`: course
 - `course.timeline`: course, progress

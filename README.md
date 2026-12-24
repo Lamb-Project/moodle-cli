@@ -5,6 +5,18 @@ A Python CLI for interacting with Moodle LMS instances via the Web Services REST
 Copyright (C) 2026 Marc Alier, Juanan Pereira — [LAMB Project](https://github.com/Lamb-Project)
 Licensed under the [GNU General Public License v3.0](LICENSE).
 
+## Teacher questions in 0.2.0
+
+```bash
+moodle-readonly course attention --course 7 --course 8
+moodle-readonly course changes --all-courses --since 2026-09-01 --tz Europe/Madrid
+moodle-readonly course missing --course 7 --assignment 42
+```
+
+All three commands use read-only Moodle services. Select one or more courses or use `--all-courses` to check instructor access in every enrolled course. A partial response identifies unread courses and sections. Check those gaps before interpreting any empty lists. The review stops starting requests after 85 seconds or 400 reads.
+
+Attention lists student-last discussions for review, submitted work awaiting grading and upcoming assignment due dates. Read the thread before replying. Changes compares post creation and submission modification dates to midnight in the selected zone. Missing compares visible enrolled students with current individual submissions. It lists drafts separately and excludes group assignments. Extensions and exemptions need a separate check. Omit `--assignment` to compare all assignments.
+
 ## Installation
 
 ```bash
@@ -114,6 +126,7 @@ If you'd rather not install anything, decode the QR yourself (any QR reader) and
 | `note`      | course                                        |
 | `workshop`  | submissions, grades                           |
 | `glossary`  | entries                                       |
+| `terms`     | offline evidence glossary (`terms [TERM]`, `terms --command assign.submissions`); see [docs/glossary.md](docs/glossary.md) |
 | `database`  | entries                                       |
 | `wiki`      | pages, page                                   |
 | `lesson`    | pages                                         |
@@ -173,6 +186,7 @@ issuers, the wiki edit-lock, draft-area allocators, `*_view_*` completion-trigge
 - `--profile / -p` — Profile name to use (default: "default")
 - `--json` — Output as JSON (always full text, never trimmed)
 - `--trim-messages N` — Trim long text fields (forum posts, messages, summaries, …) in table output to N chars. A trimmed value always ends with `[… trimmed N chars]` so a partial message can never pass for a whole one. **Default: full text — nothing is ever trimmed unless you ask.**
+- `--annotated` — JSON wrapped as `{data, field_notes}`: `data` is exactly what `--json` prints, `field_notes` the evidence glossary terms for that command (what a field means and what it does not prove). Plain-text write confirmations are not converted.
 - `--verbose / -v` — Verbose output
 - `--version` — Show version
 
